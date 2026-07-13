@@ -1,6 +1,7 @@
 package worker
 
 import (
+	"context"
 	"health_checker/internal/model"
 	"net/http"
 	"time"
@@ -14,11 +15,11 @@ fewer TCP handshakes
 lower latency
 */
 
-func StartWorker(id int, client *http.Client, jobs <-chan model.Job, results chan<- model.Result) {
+func StartWorker(ctx context.Context, id int, client *http.Client, jobs <-chan model.Job, results chan<- model.Result) {
 	for job := range jobs {
 		start := time.Now()
 
-		req, err := http.NewRequest(http.MethodGet, job.URL, nil)
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, job.URL, nil)
 		if err != nil {
 			results <- model.Result{
 				URL:       job.URL,
